@@ -3,9 +3,11 @@
 How the apps built on this kit look and behave. The kit holds what code can
 hold; this file holds the rest. A page follows both.
 
-Behavior follows the system; the look is our own and the same on every
-platform. Windows 11 is the first platform, so its conventions decide where
-a rule needs one.
+Behavior follows the system where it has a convention: windows, menus,
+keys, dialogs, choosing several items. What belongs to an app's own domain
+follows the best app of its kind, which the app's AGENTS.md names. The look
+is our own and the same on every platform. Windows 11 is the first
+platform, so its conventions decide where a rule needs one.
 
 ## Window
 
