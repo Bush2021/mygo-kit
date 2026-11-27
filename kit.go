@@ -34,8 +34,9 @@ func Window(o mygo.WindowOptions) mygo.WindowOptions {
 }
 
 // Apply sets the window's theme: Windows 11's surfaces, translucent so that
-// Mica shows through, and text colors that reach 4.5:1 on them. Call it
-// first in the view.
+// Mica shows through, and text colors that reach 4.5:1 on them. In a dark
+// theme tooltips and toasts are gray as Windows 11's flyouts, not turned
+// over to light. Call it first in the view.
 func Apply(c *ui.Context) {
 	t := *c.Theme()
 	white := ui.Hex("#ffffff")
@@ -46,6 +47,7 @@ func Apply(c *ui.Context) {
 		t.SurfacePressed = white.Alpha(.12)
 		t.Border = white.Alpha(.08)
 		t.TextMuted = ui.Hex("#a6a6a6")
+		t.Inverse, t.InverseText = ui.Hex("#2c2c2c"), t.Text
 	} else {
 		black := ui.Hex("#000000")
 		t.Background = ui.Hex("#f3f3f3")
