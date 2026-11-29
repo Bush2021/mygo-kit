@@ -47,7 +47,7 @@ func Segmented(c *ui.Context, id string, selected *int, labels ...string) ui.Ele
 				// Absolute elements paint above the flow, so only another one
 				// can show above the thumb. The label in the flow keeps the
 				// segment's size.
-				text.Opacity(0)
+				text.Opacity(0).AccessHidden(true)
 				ui.Box(c).Absolute().Left(0).Top(0).Right(0).Bottom(0).Radius(radius).Background(thumb).
 					Shadow(0, 1, 2, 0, ui.RGBA(0, 0, 0, .12)).
 					Transition(ui.ElementTransition{Animation: &slide, Match: segThumb{id}})
