@@ -48,7 +48,7 @@ func NavItem(c *ui.Context, id string, icon *ui.SVG, label string, chosen bool, 
 	if chosen {
 		item.Accent, item.InactiveAccent, item.AccentText = t.Accent, t.Accent, t.Accent
 	} else {
-		item.Accent = t.TextMuted
+		item.Accent, item.InactiveAccent = t.TextMuted, t.TextMuted
 	}
 	c.SetTheme(&item)
 	row := ui.SidebarItem(c, id, icon, label)

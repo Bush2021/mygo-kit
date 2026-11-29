@@ -61,6 +61,9 @@ func Apply(c *ui.Context) {
 		t.Success = ui.Hex("#0f7b0f")
 	}
 	applyAccent(&t)
+	if keepsAccent {
+		t.InactiveAccent = t.Accent
+	}
 	t.Font = uiFont
 	c.SetTheme(&t)
 }

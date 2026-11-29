@@ -12,6 +12,10 @@ import (
 // it and DirectWrite falls back to Segoe UI.
 const uiFont = "Segoe UI Variable Text"
 
+// keepsAccent keeps the accent in a window in the background, as WinUI's
+// controls do, rather than fading it as AppKit's.
+const keepsAccent = true
+
 var (
 	paletteMu   sync.Mutex
 	paletteAt   time.Time
