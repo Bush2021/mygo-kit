@@ -12,11 +12,13 @@ platform, so its conventions decide where a rule needs one.
 ## Window
 
 - A main window has no title bar: `kit.Window` hides it, keeps the
-  system's window buttons over the page and puts Mica behind the window.
+  system's window buttons over the page and puts the system's material
+  behind the window: Mica on Windows, the sidebar's material on macOS.
 - `kit.Shell` lays it out: the sidebar and the page side by side on the
-  window's material, nothing between them, below the band of the window
-  buttons. The app's name and the page's title share a line. The band and
-  the sidebar's header move the window.
+  window's material (on macOS the page is opaque, as in Mail and
+  Finder), nothing between them, below the band of the window buttons.
+  The app's name and the page's title share a line. The band and the
+  sidebar's header move the window.
 - `kit.Apply` comes first in the view. Colors come from the theme it sets,
   never from a hex value in a page.
 - A main window keeps its size and place (`StateKey`), and the app runs one

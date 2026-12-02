@@ -3,8 +3,8 @@ package kit
 import "github.com/egoist/mygo/ui"
 
 // Shell lays out a main window: the sidebar and beside it the page, both
-// on the window's material, below the band of the system's window buttons,
-// which moves the window. The app's name and the page's title share a line.
+// on the window's material (on macOS only the sidebar), below the band of
+// the system's window buttons, which moves the window. The app's name and the page's title share a line.
 func Shell(c *ui.Context, sidebar, page func()) {
 	bar := c.TitleBar()
 	ui.Row(c).Fill().AlignItems(ui.Stretch).Children(func() {
@@ -16,7 +16,11 @@ func Shell(c *ui.Context, sidebar, page func()) {
 			top = bar.Bottom + 8
 		}
 		ui.Column(c).Width(SidebarWidth).Shrink(0).Padding(top, 8, 16).Gap(8).Children(sidebar)
-		ui.Column(c).Grow(1).MinWidth(0).ClipY().Children(func() {
+		pane := ui.Column(c).Grow(1).MinWidth(0).ClipY()
+		if opaquePage {
+			pane.Background(c.Theme().Background)
+		}
+		pane.Children(func() {
 			page()
 			ui.Box(c).Absolute().Top(0).Left(0).Right(bar.Right).Height(bar.Height).DragWindow()
 		})

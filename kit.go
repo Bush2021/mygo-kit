@@ -26,10 +26,11 @@ const (
 )
 
 // Window gives a main window its frame: no title bar, the system's window
-// buttons over the page, and Mica behind it.
+// buttons over the page, and the system's material behind it: Mica on
+// Windows, the sidebar's material on macOS.
 func Window(o mygo.WindowOptions) mygo.WindowOptions {
 	o.TitleBarStyle = mygo.TitleBarHidden
-	o.Vibrancy = mygo.VibrancyMica
+	o.Vibrancy = windowMaterial
 	return o
 }
 
