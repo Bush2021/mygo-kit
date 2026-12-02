@@ -17,6 +17,13 @@ const (
 	sidebarInset   = 8
 )
 
+// popoverLook makes a popover's panel a pane of Liquid Glass, as AppKit's
+// popovers on macOS 26 and later. The shader draws it, as the system's
+// glass would show only the window behind the page.
+func popoverLook(p ui.Element) {
+	p.Material(glass.Glass{}).Radius(16).Border(1, ui.Transparent)
+}
+
 func sidebarPane(e ui.Element) ui.Element {
 	return e.Margin(sidebarInset).Radius(18).Material(glass.Glass{Native: true})
 }

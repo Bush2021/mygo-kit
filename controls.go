@@ -76,11 +76,15 @@ func Button(c *ui.Context, label string) ui.Element {
 	if !systemControls {
 		return b
 	}
+	pushFace(c, b)
+	return b
+}
+
+// pushFace gives a button AppKit's push button face.
+func pushFace(c *ui.Context, b ui.Element) {
 	base, hover, pressed, _ := controlFaces(c.Theme())
 	b.Border(1, ui.Transparent)
 	switch {
-	case b.IsDisabled():
-		b.Background(base)
 	case b.Pressed():
 		b.Background(pressed)
 	case b.Hovered():
@@ -88,7 +92,38 @@ func Button(c *ui.Context, label string) ui.Element {
 	default:
 		b.Background(base)
 	}
+}
+
+// Select is ui.Select as the system draws it: on macOS a pop-up button,
+// whose options show in a menu of the system's. changed, unless nil, runs
+// as another option is chosen.
+func Select(c *ui.Context, selected *string, options []string, changed func()) ui.Element {
+	if !systemControls {
+		s := ui.Select(c, selected, options)
+		if s.Changed() && changed != nil {
+			changed()
+		}
+		return s
+	}
+	b := ui.MenuButton(c, *selected, func(m *ui.Menu) {
+		for _, o := range options {
+			if m.Item(o).Checked(*selected == o).Chosen() && *selected != o {
+				*selected = o
+				if changed != nil {
+					changed()
+				}
+			}
+		}
+	})
+	pushFace(c, b)
 	return b
+}
+
+// Popover is ui.Popover, its panel the system's: Liquid Glass on macOS.
+func Popover(c *ui.Context, anchor ui.Element, open *bool, fn func()) ui.Element {
+	p := ui.Popover(c, anchor, open, fn)
+	popoverLook(p)
+	return p
 }
 
 // Checkbox is ui.Checkbox drawn as the system's: on macOS a gray box with no

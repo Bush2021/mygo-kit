@@ -20,6 +20,8 @@ const (
 
 func sidebarPane(e ui.Element) ui.Element { return e }
 
+func popoverLook(ui.Element) {}
+
 // systemLook gives t Windows 11's surfaces, translucent so that Mica shows
 // through, and text colors that reach 4.5:1 on them. In a dark theme
 // tooltips and toasts are gray as Windows 11's flyouts, not turned over to

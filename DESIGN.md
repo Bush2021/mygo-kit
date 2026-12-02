@@ -116,7 +116,9 @@ none.
   `kit.Segmented` for two to four choices that all fit, `kit.IconButton`
   for an action an icon names clearly, with its label as the tooltip,
   `kit.SearchField` for a search, `kit.Button`, `kit.Checkbox` and
-  `kit.CheckboxState`, which macOS draws without a border. Dialogs and
+  `kit.CheckboxState`, which macOS draws without a border, `kit.Select`,
+  a pop-up button with the system's menu on macOS, and `kit.Popover`, a
+  pane of Liquid Glass on macOS. Dialogs and
   primary actions keep text.
 - Icons are Lucide's shapes through `kit.Icon`.
 - A switch applies at once. A choice that costs something asks first, and
