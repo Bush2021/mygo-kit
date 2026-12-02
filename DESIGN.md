@@ -22,8 +22,9 @@ platform, so its conventions decide where a rule needs one.
 - `kit.Apply` comes first in the view. Colors come from the theme it sets,
   never from a hex value in a page.
 - A main window keeps its size and place (`StateKey`), and the app runs one
-  instance; a second one shows the first one's window. `desk.Main` opens
-  it or brings it forward, restored if it was minimized.
+  instance; a second one shows the first one's window, and so does a
+  click on the Dock icon (macOS). `desk.Main` opens it or brings it
+  forward, restored if it was minimized.
 - Closing the main window of an app with a tray icon leaves the app in the
   tray; Quit is in the tray's menu. An app without one quits.
 

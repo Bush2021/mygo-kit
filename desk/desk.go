@@ -33,9 +33,16 @@ type Main struct {
 }
 
 // NewMain returns a Main whose window open makes. closed, when not nil,
-// runs after the window has closed.
+// runs after the window has closed. A click on the Dock icon (macOS) shows
+// the window when none is visible.
 func NewMain(open func() *mygo.Window, closed func()) *Main {
-	return &Main{open: open, closed: closed}
+	m := &Main{open: open, closed: closed}
+	mygo.App.OnActivate(func(visible bool) {
+		if !visible {
+			m.Show()
+		}
+	})
+	return m
 }
 
 // Show brings the window forward, restored if it was minimized, and opens
