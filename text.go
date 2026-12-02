@@ -44,7 +44,7 @@ func PageTitle(c *ui.Context, s string, back *Back) ui.Element {
 	if back != nil && (c.Shortcut(0, ui.KeyEscape) || c.Shortcut(ui.Alt, ui.KeyLeft)) {
 		back.Go()
 	}
-	return ui.Row(c.Key("page-title")).MinHeight(40).MinWidth(0).Gap(8).AlignItems(ui.Center).Children(func() {
+	return ui.Row(c.Key("page-title")).MinHeight(40).MinWidth(0).Gap(8).AlignItems(ui.Center).DragWindow().Children(func() {
 		if back != nil {
 			link := ui.Text(c.Key("parent"), back.Parent).FontSize(TitleSize).FontWeight(600).TextColor(t.TextMuted).SingleLine().
 				Cursor(ui.CursorPointer).Label(back.Label).Transition(Tint)

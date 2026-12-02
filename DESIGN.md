@@ -5,20 +5,24 @@ hold; this file holds the rest. A page follows both.
 
 Behavior follows the system where it has a convention: windows, menus,
 keys, dialogs, choosing several items. What belongs to an app's own domain
-follows the best app of its kind, which the app's AGENTS.md names. The look
-is our own and the same on every platform. Windows 11 is the first
-platform, so its conventions decide where a rule needs one.
+follows the best app of its kind, which the app's AGENTS.md names.
+Windows, materials, colors and the look of controls follow each system;
+an app's layout, icons and behavior are the same everywhere. Windows 11 came
+first, so its conventions decide where a rule needs one and the system has
+none.
 
 ## Window
 
 - A main window has no title bar: `kit.Window` hides it, keeps the
   system's window buttons over the page and puts the system's material
-  behind the window: Mica on Windows, the sidebar's material on macOS.
-- `kit.Shell` lays it out: the sidebar and the page side by side on the
-  window's material (on macOS the page is opaque, as in Mail and
-  Finder), nothing between them, below the band of the window buttons.
-  The app's name and the page's title share a line. The band and the
-  sidebar's header move the window.
+  behind the window: Mica on Windows; on macOS the sidebar floats as a
+  pane of Liquid Glass with the window buttons on it.
+- `kit.Shell` lays it out: the sidebar and the page side by side, nothing
+  between them, below the band of the window buttons. On Windows both are
+  on Mica, and the app's name and the page's title share a line. On macOS
+  the sidebar floats as a pane of Liquid Glass over the window's color, the
+  window buttons on it, and the page's first row sits beside them. The
+  band, the sidebar and the page's first row move the window.
 - `kit.Apply` comes first in the view. Colors come from the theme it sets,
   never from a hex value in a page.
 - A main window keeps its size and place (`StateKey`), and the app runs one
@@ -31,9 +35,11 @@ platform, so its conventions decide where a rule needs one.
 ## Sidebar
 
 - `kit.SidebarHeader` names the app, with one muted line below when there
-  is something worth it, as a version.
-- Items are `kit.NavItem`: icon and label, the chosen one tinted with the
-  accent and marked with a pill. A count goes at an item's end as a badge.
+  is something worth it, as a version. On macOS the menu bar names it, and
+  the header is empty.
+- Items are `kit.NavItem`: icon and label. On Windows the chosen one is
+  tinted with the accent and marked with a pill; on macOS, as in Finder,
+  every icon is in the accent and the chosen item sits on a gray fill. A count goes at an item's end as a badge.
 - What the app is doing (running, stopped, failed) goes at the sidebar's
   foot: a dot and a muted word.
 
@@ -108,8 +114,10 @@ platform, so its conventions decide where a rule needs one.
 
 - Use MyGo's controls. The kit draws only those it draws differently:
   `kit.Segmented` for two to four choices that all fit, `kit.IconButton`
-  for an action an icon names clearly, with its label as the tooltip.
-  Dialogs and primary actions keep text.
+  for an action an icon names clearly, with its label as the tooltip,
+  `kit.SearchField` for a search, `kit.Button`, `kit.Checkbox` and
+  `kit.CheckboxState`, which macOS draws without a border. Dialogs and
+  primary actions keep text.
 - Icons are Lucide's shapes through `kit.Icon`.
 - A switch applies at once. A choice that costs something asks first, and
   only one that cannot be undone.
@@ -164,7 +172,8 @@ platform, so its conventions decide where a rule needs one.
 
 ## Other platforms
 
-The look stays. What changes is what the system owns: the window's
-material (`c.Vibrancy()`), where the window buttons are (`c.TitleBar()`),
-shortcuts and their names, the tray (a menu bar item on macOS) and the
-app menu on macOS. Code for one platform goes in files named for it.
+What the system owns changes with it: the window's material
+(`c.Vibrancy()`), where the window buttons are (`c.TitleBar()`), colors,
+the look of controls, shortcuts and their names, the tray (a menu bar item
+on macOS) and the app menu on macOS. Code for one platform goes in files
+named for it.
