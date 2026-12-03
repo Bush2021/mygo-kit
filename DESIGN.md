@@ -51,7 +51,8 @@ none.
   title before its own leads back.
 - A page that scrolls is `kit.Page`, or `kit.NarrowPage` when it holds
   only settings, whose labels and controls should not drift apart on a
-  wide window. A page with a table or an editor lays out its own, with its
+  wide window. Content scrolls below the band of the window buttons, never
+  under it. A page with a table or an editor lays out its own, with its
   header row padded `kit.Top(c)`, `kit.PageSide`.
 - Settings are `kit.SettingRow`s in a `kit.Panel`: label left, control
   right, a sentence below the label only when the label alone would

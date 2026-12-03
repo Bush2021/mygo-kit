@@ -21,7 +21,7 @@ func Shell(c *ui.Context, sidebar, page func()) {
 			page()
 			// Above the page's first row, which drags the window itself where
 			// it sits beside the window buttons (macOS).
-			ui.Box(c).Absolute().Top(0).Left(0).Right(bar.Right).Height(min(bar.Height, Top(c))).DragWindow()
+			ui.Box(c).Absolute().Top(0).Left(0).Right(bar.Right).Height(band(c)).DragWindow()
 		})
 	})
 	// Last, as SetTheme sets the root's color again. On macOS the window
@@ -89,11 +89,17 @@ func Top(c *ui.Context) float32 {
 	return max(bar.Height, 8) + 4
 }
 
+// band is the height of the band of the window buttons over the page,
+// which moves the window.
+func band(c *ui.Context) float32 {
+	return min(c.TitleBar().Height, Top(c))
+}
+
 // Page is a page that scrolls, its content one column as wide as the
 // window. Pages that hold a table or an editor lay out their own, with a
 // header row padded Top(c), PageSide.
 func Page(c *ui.Context, body func()) ui.Element {
-	return ui.Scroll(c).Grow(1).Padding(Top(c), PageSide, PageSide).Children(func() {
+	return pageScroll(c).Children(func() {
 		ui.Column(c).Gap(12).FillWidth().Children(body)
 	})
 }
@@ -102,7 +108,14 @@ func Page(c *ui.Context, body func()) ui.Element {
 // the middle of a wider window, for pages of settings, whose rows read
 // badly when far apart.
 func NarrowPage(c *ui.Context, body func()) ui.Element {
-	return ui.Scroll(c).Grow(1).Padding(Top(c), PageSide, PageSide).AlignItems(ui.Center).Children(func() {
+	return pageScroll(c).AlignItems(ui.Center).Children(func() {
 		ui.Column(c).Gap(12).FillWidth().MaxWidth(ContentWidth).Children(body)
 	})
+}
+
+// pageScroll starts below the band: content scrolled under the window
+// buttons would cover them, and a click on it would move the window.
+func pageScroll(c *ui.Context) ui.Element {
+	b := band(c)
+	return ui.Scroll(c).Grow(1).MarginTop(b).Padding(Top(c)-b, PageSide, PageSide)
 }

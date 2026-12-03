@@ -128,6 +128,35 @@ func TestBack(t *testing.T) {
 	}
 }
 
+// TestPageScrollsBelowTheBand scrolls a long page and checks that none of
+// it passes under the band of the window buttons, which moves the window.
+func TestPageScrollsBelowTheBand(t *testing.T) {
+	tt := tester(func(c *ui.Context) {
+		Apply(c)
+		Shell(c, func() {}, func() {
+			Page(c, func() {
+				Title(c, "Long")
+				ui.Box(c).Height(2000).FillWidth().Background(c.Theme().Accent)
+			})
+		})
+	}, false)
+	before := tt.Image()
+	top, _ := tt.Find("Long")
+	tt.Scroll(400, 300, 0, 400)
+	tt.Frame()
+	if r, _ := tt.Find("Long"); r.Y >= top.Y {
+		t.Fatalf("the page did not scroll: its title at %v, then %v", top.Y, r.Y)
+	}
+	after := tt.Image()
+	if dir := os.Getenv("KIT_SHOTS"); dir != "" {
+		save(t, filepath.Join(dir, "scrolled.png"), after)
+	}
+	band := image.Rect(int(SidebarWidth), 0, 800-138, 32)
+	if n := differ(before.SubImage(band), after.SubImage(band)); n > 0 {
+		t.Fatalf("%d pixels of the page show under the band", n)
+	}
+}
+
 // differ counts the pixels of a and b more than a little apart.
 func differ(a, b image.Image) int {
 	if a.Bounds() != b.Bounds() {
