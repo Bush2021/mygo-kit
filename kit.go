@@ -34,15 +34,23 @@ func Window(o mygo.WindowOptions) mygo.WindowOptions {
 	return o
 }
 
-// Apply sets the window's theme: the system's look (systemLook) with its
-// accent. Call it first in the view.
-func Apply(c *ui.Context) {
-	t := *c.Theme()
-	systemLook(&t)
-	applyAccent(&t)
+// Apply gives the window the system's look (systemLook) in the desktop's
+// accent, light or dark as the system is, and follows the desktop's
+// settings as they change. Call it first in the view.
+func Apply() {
+	c := ui.Current()
+	ui.Watch(c.Preferences, func(p, _ ui.Preferences) {
+		c.SetThemes(look(ui.LightTheme(), p), look(ui.DarkTheme(), p))
+	})
+}
+
+func look(t *ui.Theme, p ui.Preferences) *ui.Theme {
+	t = t.WithPreferences(p)
+	systemLook(t)
+	applyAccent(t)
 	if keepsAccent {
 		t.InactiveAccent = t.Accent
 	}
 	t.Font = uiFont
-	c.SetTheme(&t)
+	return t
 }

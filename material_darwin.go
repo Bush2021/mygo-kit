@@ -3,6 +3,7 @@ package kit
 import (
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/plugins/glass"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,50 +16,52 @@ const (
 	glassSidebar   = true
 	showAppName    = false
 	sidebarInset   = 8
+	// searchRadius makes search fields capsules, as AppKit's.
+	searchRadius = 999
+	// systemControls draws buttons and check boxes as AppKit's.
+	systemControls = true
+	showsPill      = false
 )
+
+// navItem styles a sidebar item as Finder's: rows 24 points tall, the
+// chosen one on a gray fill.
+var navItem = s.Of(s.Padding(4, 8), s.Checked(s.Background(s.Palette.Text.Alpha(.08)), s.TextColor(s.Palette.Text)))
+
+// navGlyph is the color of a sidebar item's icon: every icon in the accent,
+// as Finder's.
+func navGlyph(t *ui.Theme, _ bool) s.Color { return t.Accent }
 
 // popoverLook makes a popover's panel a pane of Liquid Glass, as AppKit's
 // popovers on macOS 26 and later. The shader draws it, as the system's
 // glass would show only the window behind the page.
 func popoverLook(p ui.Element) {
-	p.Material(glass.Glass{}).Radius(16).Border(1, ui.Transparent)
+	p.Material(glass.Glass{}).Style(s.Radius(16), s.BorderColor(s.Transparent))
 }
 
 func sidebarPane(e ui.Element) ui.Element {
-	return e.Margin(sidebarInset).Radius(18).Material(glass.Glass{Native: true})
+	return e.Style(s.Margin(sidebarInset), s.Radius(18)).Material(glass.Glass{Native: true})
 }
-
-// navRowPad and searchRadius size a sidebar's rows and a search field as
-// AppKit's: rows 24 points tall, search fields capsules.
-const (
-	navRowPad    = 4
-	searchRadius = 999
-	// systemControls draws buttons and check boxes as AppKit's.
-	systemControls = true
-)
 
 // systemLook keeps MyGo's colors and sizes, which are AppKit's.
 func systemLook(*ui.Theme) {}
 
-// controlFaces are AppKit's fills, measured on macOS 27: a push button's
-// and a segmented track's, hovered and pressed, and an unchecked check box's.
-// They have no border.
-func controlFaces(t *ui.Theme) (base, hover, pressed, check ui.Color) {
-	ink := ui.Hex("#000000")
-	if t.Dark {
-		ink = ui.Hex("#ffffff")
-	}
-	return ink.Alpha(.075), ink.Alpha(.11), ink.Alpha(.16), ink.Alpha(.1)
+// AppKit's fills, measured on macOS 27: a push button's and a segmented
+// track's, hovered and pressed, and an unchecked check box's. They have no
+// border.
+var (
+	faceBase    = ink(.075)
+	faceHover   = ink(.11)
+	facePressed = ink(.16)
+	faceCheck   = ink(.1)
+)
+
+func ink(a float32) s.Color {
+	return s.LightDark(s.Hex("#000000").Alpha(a), s.Hex("#ffffff").Alpha(a))
+}
+
+func controlFaces() (base, hover, pressed, check s.Color) {
+	return faceBase, faceHover, facePressed, faceCheck
 }
 
 // segmentThumb is the chosen segment as AppKit's: filled with the accent.
-func segmentThumb(t *ui.Theme) (fill, text ui.Color) { return t.Accent, t.AccentText }
-
-// navLook styles a sidebar item as Finder's: every icon in the accent, the
-// chosen item on a gray fill.
-func navLook(t *ui.Theme, chosen bool) (icon, label, fill ui.Color, pill bool) {
-	if chosen {
-		return t.Accent, t.Text, t.Text.Alpha(.08), false
-	}
-	return t.Accent, ui.Color{}, ui.Color{}, false
-}
+func segmentThumb() (fill, text s.Color) { return s.Palette.Accent, s.Palette.AccentText }

@@ -1,11 +1,9 @@
 package kit
 
 import (
-	"sync"
 	"syscall"
-	"time"
 
-	"github.com/egoist/mygo/ui"
+	s "github.com/egoist/mygo/style"
 )
 
 // uiFont is Windows 11's own, which WinUI's text is in; Windows 10 lacks
@@ -16,27 +14,8 @@ const uiFont = "Segoe UI Variable Text"
 // controls do, rather than fading it as AppKit's.
 const keepsAccent = true
 
-var (
-	paletteMu   sync.Mutex
-	paletteAt   time.Time
-	paletteLast palette
-	paletteOK   bool
-)
-
-// desktopPalette reads Explorer's AccentPalette, at most once a second, as
-// the view asks each frame and the user may change the accent meanwhile.
+// desktopPalette reads Explorer's AccentPalette.
 func desktopPalette() (palette, bool) {
-	paletteMu.Lock()
-	defer paletteMu.Unlock()
-	if time.Since(paletteAt) < time.Second {
-		return paletteLast, paletteOK
-	}
-	paletteAt = time.Now()
-	paletteLast, paletteOK = readPalette()
-	return paletteLast, paletteOK
-}
-
-func readPalette() (palette, bool) {
 	var key syscall.Handle
 	path, _ := syscall.UTF16PtrFromString(`Software\Microsoft\Windows\CurrentVersion\Explorer\Accent`)
 	if syscall.RegOpenKeyEx(syscall.HKEY_CURRENT_USER, path, 0, syscall.KEY_READ, &key) != nil {
@@ -50,6 +29,6 @@ func readPalette() (palette, bool) {
 	if syscall.RegQueryValueEx(key, name, nil, &kind, &b[0], &n) != nil || kind != syscall.REG_BINARY || n < 28 {
 		return palette{}, false
 	}
-	c := func(i int) ui.Color { return ui.RGBA(b[i*4], b[i*4+1], b[i*4+2], 1) }
+	c := func(i int) s.Color { return s.RGBA(b[i*4], b[i*4+1], b[i*4+2], 1) }
 	return palette{c(0), c(1), c(2), c(3), c(4), c(5), c(6)}, true
 }

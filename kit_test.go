@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -21,51 +22,58 @@ var (
 )
 
 // gallery shows every part of the kit on the page named page.
-func gallery(c *ui.Context, page *string, back func()) {
-	choice, on := 0, true
-	Apply(c)
-	Shell(c, func() {
-		SidebarHeader(c, "Kit", "0.1.0")
-		ui.Sidebar(c, page, func() {
-			NavItem(c, "parts", iconCircle, "Parts", *page == "parts", nil)
-			NavItem(c, "empty", iconSquare, "Empty", *page == "empty", func() { ui.Badge(c, "2") })
-		}).Grow(1).Background(ui.Transparent)
+func gallery(page *ui.Signal[string], back func()) {
+	choice, on := ui.NewSignal(0), ui.NewSignal(true)
+	Apply()
+	Shell(func() {
+		SidebarHeader("Kit", "0.1.0")
+		ui.Sidebar(page, func() {
+			NavItem(page, "parts", iconCircle, "Parts", nil)
+			NavItem(page, "empty", iconSquare, "Empty", func() { ui.Badge("2") })
+		}).Style(s.Grow(1), s.Background(s.Transparent))
 	}, func() {
-		switch *page {
-		case "empty":
-			ui.Column(c).Fill().Children(func() {
-				ui.Row(c).Padding(Top(c), PageSide, 0).Children(func() { Title(c, "Empty") })
-				Empty(c, iconSquare, "No items yet", "Items you add show here.", func() {
-					ui.PrimaryButton(c, "Add")
-					ui.Button(c, "Import")
-				})
-			})
-		default:
-			Page(c, func() {
-				PageTitle(c, "Parts", &Back{Parent: "Gallery", Label: "Back", Go: back})
-				Card(c, func() {
-					ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-						Figure(ui.Text(c, "184.0 KB/s").FontSize(22).FontWeight(600)).Grow(1)
-						IconButton(c, "reload", iconReload, "Reload", "")
+		ui.DynamicOn(page.Get, func(name string) {
+			switch name {
+			case "empty":
+				ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
+					ui.Row().Style(TopPadding(PageSide, 0, PageSide)).Children(func() { Title("Empty") })
+					Empty(iconSquare, "No items yet", "Items you add show here.", func() {
+						ui.PrimaryButton("Add")
+						ui.Button("Import")
 					})
-					Muted(c, "A detail")
 				})
-				Heading(c, "Heading")
-				Panel(c, func() {
-					SettingRow(c, "Switch", "A sentence below the label.", func() { ui.Switch(c.Key("switch"), &on) })
-					SettingRow(c, "Choice", "", func() { Segmented(c, "choice", &choice, "One", "Two", "Three") })
+			default:
+				Page(func() {
+					PageTitle("Parts", &Back{Parent: "Gallery", Label: "Back", Go: back})
+					Card(func() {
+						ui.Row().Style(s.Gap(8), s.Align(s.Center)).Children(func() {
+							Figure(ui.Text("184.0 KB/s").Style(s.FontSize(22), s.FontWeight(600), s.Grow(1)))
+							IconButton("reload", iconReload, "Reload", "")
+						})
+						Muted("A detail")
+					})
+					Heading("Heading")
+					Panel(func() {
+						SettingRow("Switch", "A sentence below the label.", func() { ui.Switch(on, "") })
+						SettingRow("Choice", "", func() { Segmented("choice", choice, "One", "Two", "Three") })
+					})
 				})
-			})
-		}
+			}
+		})
 	})
 }
 
-func tester(view func(*ui.Context), dark bool) *ui.Tester {
+func tester(t *testing.T, view func(), dark bool) *ui.Tester {
+	t.Helper()
 	tt := ui.NewTesterWith(view, 800, 560, ui.TesterOptions{Dark: dark})
 	tt.SetTitleBar(ui.TitleBar{Height: 32, Right: 138, Bottom: 32})
 	tt.Frame()
 	tt.Advance(time.Second)
-	tt.Frame()
+	t.Cleanup(func() {
+		if u := tt.Untracked(); len(u) > 0 {
+			t.Errorf("signals read once in a body: %v", u)
+		}
+	})
 	return tt
 }
 
@@ -75,8 +83,8 @@ func tester(view func(*ui.Context), dark bool) *ui.Tester {
 func TestGallery(t *testing.T) {
 	for _, name := range []string{"parts", "empty"} {
 		for _, dark := range []bool{false, true} {
-			page := name
-			tt := tester(func(c *ui.Context) { gallery(c, &page, func() {}) }, dark)
+			page := ui.NewSignal(name)
+			tt := tester(t, func() { gallery(page, func() {}) }, dark)
 			shot := name + "-light.png"
 			if dark {
 				shot = name + "-dark.png"
@@ -106,44 +114,60 @@ func TestGallery(t *testing.T) {
 // TestBack leads back on Escape and Alt+Left, but not while a dialog
 // takes Escape.
 func TestBack(t *testing.T) {
-	backs, open := 0, false
-	page := "parts"
-	tt := tester(func(c *ui.Context) {
-		gallery(c, &page, func() { backs++ })
-		ui.Modal(c, &open, func() { ui.Text(c, "Dialog") })
+	backs := 0
+	page, open := ui.NewSignal("parts"), ui.NewSignal(false)
+	tt := tester(t, func() {
+		gallery(page, func() { backs++ })
+		ui.Dialog(open, func(ui.Element) { ui.Text("Dialog") })
 	}, false)
 	tt.Key(0, ui.KeyEscape)
-	tt.Frame()
 	tt.Key(ui.Alt, ui.KeyLeft)
-	tt.Frame()
 	if backs != 2 {
 		t.Fatalf("%d of two keys led back", backs)
 	}
-	open = true
+	open.Set(true)
 	tt.Frame()
 	tt.Key(0, ui.KeyEscape)
-	tt.Frame()
-	if open || backs != 2 {
-		t.Fatalf("Escape over a dialog: open %v, %d times back", open, backs-2)
+	if open.Peek() || backs != 2 {
+		t.Fatalf("Escape over a dialog: open %v, %d times back", open.Peek(), backs-2)
+	}
+}
+
+// TestChoose moves between the sidebar's pages and a segmented control's
+// segments.
+func TestChoose(t *testing.T) {
+	page := ui.NewSignal("parts")
+	tt := tester(t, func() { gallery(page, func() {}) }, false)
+	if err := tt.Click("Two"); err != nil {
+		t.Fatal(err)
+	}
+	if !tt.Checked("Two") {
+		t.Fatal("Two is not chosen after a click")
+	}
+	tt.Click("Empty")
+	if page.Peek() != "empty" {
+		t.Fatalf("a click on Empty chose %q", page.Peek())
+	}
+	if _, ok := tt.Find("No items yet"); !ok {
+		t.Fatal("the Empty page did not show")
 	}
 }
 
 // TestPageScrollsBelowTheBand scrolls a long page and checks that none of
 // it passes under the band of the window buttons, which moves the window.
 func TestPageScrollsBelowTheBand(t *testing.T) {
-	tt := tester(func(c *ui.Context) {
-		Apply(c)
-		Shell(c, func() {}, func() {
-			Page(c, func() {
-				Title(c, "Long")
-				ui.Box(c).Height(2000).FillWidth().Background(c.Theme().Accent)
+	tt := tester(t, func() {
+		Apply()
+		Shell(func() {}, func() {
+			Page(func() {
+				Title("Long")
+				ui.Box().Style(s.Height(2000), s.Width(s.Fill), s.Background(s.Palette.Accent))
 			})
 		})
 	}, false)
 	before := tt.Image()
 	top, _ := tt.Find("Long")
-	tt.Scroll(400, 300, 0, 400)
-	tt.Frame()
+	tt.Scroll(ui.Point{X: 400, Y: 300}, 0, 400)
 	if r, _ := tt.Find("Long"); r.Y >= top.Y {
 		t.Fatalf("the page did not scroll: its title at %v, then %v", top.Y, r.Y)
 	}

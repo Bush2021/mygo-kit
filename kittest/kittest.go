@@ -11,7 +11,7 @@ import (
 )
 
 // motion matches transitions and animations made outside the kit.
-var motion = regexp.MustCompile(`ui\.ElementTransition\{|ui\.Animation\{|ui\.(Snappy|Smooth|Bouncy)\b|\.AnimateTo\(|\.Spring\(|\.Keyframes\(`)
+var motion = regexp.MustCompile(`ui\.(Animate|AnimateTo|AnimateColorTo|Spring|Keyframes|Loop|NewAnimated|NewAnimatedColor|NewTimeline)\(|ui\.(Transition|Animation)\{|ui\.(Snappy|Smooth|Bouncy)\b`)
 
 // Motion fails t for each line of the Go files under dir, tests aside,
 // that moves something otherwise than by the kit's transitions.

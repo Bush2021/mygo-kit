@@ -53,7 +53,7 @@ none.
   only settings, whose labels and controls should not drift apart on a
   wide window. Content scrolls below the band of the window buttons, never
   under it. A page with a table or an editor lays out its own, with its
-  header row padded `kit.Top(c)`, `kit.PageSide`.
+  header row padded `kit.TopPadding`.
 - Settings are `kit.SettingRow`s in a `kit.Panel`: label left, control
   right, a sentence below the label only when the label alone would
   mislead. A `kit.Heading` names each panel after the first.
@@ -141,8 +141,7 @@ none.
 
 - `kit.Flow`, `kit.RowMotion`, `kit.Tint` and `kit.PageEnter` are the
   only transitions, and their durations (`kit.TintDuration`,
-  `kit.EnterDuration`, `kit.ResizeDuration`) the only ones. An element
-  that comes and goes needs a Key, as do its siblings after it. An app
+  `kit.EnterDuration`, `kit.ResizeDuration`) the only ones. An app
   checks this in a test with `kittest.Motion`.
 - A size moves on a curve, never a spring: a spring's long tail moves an
   edge one pixel at a time. A marker moving between items (the sidebar's

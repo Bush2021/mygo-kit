@@ -1,11 +1,14 @@
 package kit
 
-import "github.com/egoist/mygo/ui"
+import (
+	s "github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
+)
 
 // palette is the shades the desktop makes of its accent, lightest first,
 // as Windows 11 keeps them for its own controls.
 type palette struct {
-	light3, light2, light1, base, dark1, dark2, dark3 ui.Color
+	light3, light2, light1, base, dark1, dark2, dark3 s.Color
 }
 
 // lookupPalette returns the desktop's palette, false where there is none.
@@ -21,9 +24,9 @@ func applyAccent(t *ui.Theme) {
 	if !ok {
 		return
 	}
-	a, text := p.dark1, ui.Hex("#ffffff")
+	a, text := p.dark1, s.Hex("#ffffff")
 	if t.Dark {
-		a, text = p.light2, ui.Hex("#000000")
+		a, text = p.light2, s.Hex("#000000")
 	}
 	t.Accent, t.AccentHover, t.AccentPressed, t.AccentText = a, a.Alpha(.9), a.Alpha(.8), text
 }
