@@ -42,11 +42,13 @@ func Apply() {
 	ui.Watch(c.Preferences, func(p, _ ui.Preferences) {
 		c.SetThemes(look(ui.LightTheme(), p), look(ui.DarkTheme(), p))
 	})
+	floatLook(c)
 }
 
 func look(t *ui.Theme, p ui.Preferences) *ui.Theme {
 	t = t.WithPreferences(p)
 	systemLook(t)
+	t.Inverse, t.InverseText = flyout, t.Text
 	applyAccent(t)
 	if keepsAccent {
 		t.InactiveAccent = t.Accent

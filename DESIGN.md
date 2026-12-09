@@ -85,6 +85,9 @@ none.
 - Two layers: the window's material, and surfaces on it, a step lighter
   with a faint dark ring and no shadow, as Settings' cards.
 - Shadows are for what floats: menus, popups, dialogs, toasts.
+- Tooltips and toasts float in the theme's colors, as the system's flyouts:
+  light in the light. A toast sits at the window's foot, its action a
+  button; on macOS it is a pane of Liquid Glass, as the popovers.
 - The accent is the desktop's, in the shades Windows 11's own controls
   use: the deeper one in the light, the lighter one, with black text on
   it, in the dark (`kit.Apply`).

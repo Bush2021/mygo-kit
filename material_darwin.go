@@ -38,6 +38,9 @@ func popoverLook(p ui.Element) {
 	p.Material(glass.Glass{}).Style(s.Radius(16), s.BorderColor(s.Transparent))
 }
 
+// toastLook makes a toast a pane of Liquid Glass, as the popovers.
+func toastLook(t ui.Element) { popoverLook(t) }
+
 func sidebarPane(e ui.Element) ui.Element {
 	return e.Style(s.Margin(sidebarInset), s.Radius(18)).Material(glass.Glass{Native: true})
 }

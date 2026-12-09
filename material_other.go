@@ -37,10 +37,10 @@ func sidebarPane(e ui.Element) ui.Element { return e }
 
 func popoverLook(ui.Element) {}
 
+func toastLook(ui.Element) {}
+
 // systemLook gives t Windows 11's surfaces, translucent so that Mica shows
-// through, and text colors that reach 4.5:1 on them. In a dark theme
-// tooltips and toasts are gray as Windows 11's flyouts, not turned over to
-// light.
+// through, and text colors that reach 4.5:1 on them.
 func systemLook(t *ui.Theme) {
 	white := s.Hex("#ffffff")
 	if t.Dark {
@@ -50,7 +50,6 @@ func systemLook(t *ui.Theme) {
 		t.SurfacePressed = white.Alpha(.12)
 		t.Border = white.Alpha(.08)
 		t.TextMuted = s.Hex("#a6a6a6")
-		t.Inverse, t.InverseText = s.Hex("#2c2c2c"), t.Text
 	} else {
 		black := s.Hex("#000000")
 		t.Background = s.Hex("#f3f3f3")
