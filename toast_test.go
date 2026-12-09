@@ -53,3 +53,40 @@ func TestToast(t *testing.T) {
 		}
 	}
 }
+
+// TestToastHold has the pointer beside a toast reach the page, so that it
+// leaves the toast's time running, and the pointer on it stop its time.
+func TestToastHold(t *testing.T) {
+	const said = "Archived 3 messages."
+	tt := tester(t, func() {
+		gallery(ui.NewSignal("parts"), func() {})
+		c := ui.Current()
+		ui.Button("Archive").OnClick(func() {
+			c.AddToast(ui.Toast{Title: said, Timeout: 10 * time.Second})
+		})
+	}, false)
+	if err := tt.Click("Archive"); err != nil {
+		t.Fatal(err)
+	}
+	tt.Advance(time.Second)
+	r, ok := tt.Find(said)
+	if !ok {
+		t.Fatalf("no toast: %q", tt.Texts())
+	}
+	tt.MoveTo(ui.Point{X: 4, Y: r.Y + r.H/2})
+	tt.Advance(15 * time.Second)
+	if tt.HasText(said) {
+		t.Fatal("the pointer beside the toast holds it")
+	}
+	if err := tt.Click("Archive"); err != nil {
+		t.Fatal(err)
+	}
+	tt.Advance(time.Second)
+	if err := tt.Hover(said); err != nil {
+		t.Fatal(err)
+	}
+	tt.Advance(15 * time.Second)
+	if !tt.HasText(said) {
+		t.Error("the pointer on the toast leaves its time running")
+	}
+}
