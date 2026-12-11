@@ -16,7 +16,8 @@ func Heading[V ui.StringValue](v V) ui.Element {
 }
 
 // Figure shows a number that changes in place with digits of one width, so
-// that it holds its width.
+// that it holds its width. Text with a font feature leaves MyGo's fast
+// path for ASCII, so the kit does not turn it on for all text.
 func Figure(e ui.Element) ui.Element { return e.Style(s.FontFeatures("tnum")) }
 
 // Link is ui.Link, lighter on a dark surface, where Windows' accent is too
