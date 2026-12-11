@@ -77,6 +77,21 @@ func (m *Main) Toggle() {
 	m.Show()
 }
 
+// Hidden is the argument of a launch that must not show the window, as an
+// app restarting itself into the tray.
+const Hidden = "--hidden"
+
+// WantsWindow tells whether a second launch, with args, asks for the main
+// window: not the login entry run again, nor a restart into the tray.
+func WantsWindow(args []string) bool {
+	for _, a := range args {
+		if a == Hidden || a == "--mygo-opened-at-login" {
+			return false
+		}
+	}
+	return true
+}
+
 // Window is the window while it is open, and otherwise nil.
 func (m *Main) Window() *mygo.Window { return m.win }
 
