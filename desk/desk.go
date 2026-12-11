@@ -65,11 +65,24 @@ func (m *Main) Show() {
 	})
 }
 
+// Toggle closes the window when the user can see it, and otherwise shows
+// it: a click on the tray icon means "away" only for a window in sight.
+// Whether it is the active window tells nothing there, as the click made
+// the taskbar active.
+func (m *Main) Toggle() {
+	if m.win != nil && m.win.IsVisible() && !m.win.IsMinimized() && inSight(m.win.NativeHandle()) {
+		m.win.Close()
+		return
+	}
+	m.Show()
+}
+
 // Window is the window while it is open, and otherwise nil.
 func (m *Main) Window() *mygo.Window { return m.win }
 
 // Tray adds the app's icon to the notification area. A left click calls
-// show, or opens the menu too when show is nil, for an app with no main
+// show, a Main's Toggle for an app with a main window, or opens the menu
+// too when show is nil, for an app with no main
 // window; a right click opens o's menu, or the one given later with
 // SetMenu. The app runs on when its windows close, and the icon goes when
 // it quits.
