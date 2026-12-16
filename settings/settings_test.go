@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"reflect"
 	"testing"
 )
 
@@ -61,8 +62,38 @@ func TestWrongTypeResetsOnlyItsField(t *testing.T) {
 	}
 }
 
+type rule struct {
+	From []string `json:"from,omitempty"`
+	To   string   `json:"to"`
+}
+
+type withList struct {
+	Rules []rule `json:"rules"`
+	Big   int64  `json:"big"`
+	Pane  inner  `json:"pane"`
+}
+
+func TestListItemsStartFromNothing(t *testing.T) {
+	def := withList{Rules: []rule{{From: []string{"zh"}, To: "en"}, {To: "zh"}}, Pane: inner{Width: 300, Shown: true}}
+	path := filepath.Join(t.TempDir(), "settings.json")
+	os.WriteFile(path, []byte(`{"rules":[{"to":"ja"},{"from":["en"],"to":5}],"big":9007199254740993,"pane":{"width":"wide"}}`), 0o644)
+	s, v, err := Open(path, def, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := []rule{{To: "ja"}, {From: []string{"en"}}}; !reflect.DeepEqual(v.Rules, want) {
+		t.Errorf("rules = %+v, want %+v", v.Rules, want)
+	}
+	if v.Big != 9007199254740993 || v.Pane != def.Pane {
+		t.Errorf("big = %d, pane = %+v", v.Big, v.Pane)
+	}
+	if def.Rules[0].To != "en" || len(def.Rules) != 2 || s.defaults.Rules[0].To != "en" {
+		t.Errorf("the defaults changed: %+v, %+v", def.Rules, s.defaults.Rules)
+	}
+}
+
 func TestDamagedFileIsKept(t *testing.T) {
-	for _, data := range []string{"", "\x00\x00\x00", `{"theme":`} {
+	for _, data := range []string{"", "\x00\x00\x00", `{"theme":`, `[1]`} {
 		path := filepath.Join(t.TempDir(), "settings.json")
 		os.WriteFile(path, []byte(data), 0o644)
 		_, v, err := Open(path, defaults, 0)
