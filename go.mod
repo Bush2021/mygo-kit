@@ -2,7 +2,7 @@ module github.com/Bush2021/mygo-kit
 
 go 1.27.3
 
-require github.com/egoist/mygo v1.0.0-beta.13
+require github.com/egoist/mygo v1.0.0-beta.13.0.20261215232942-e75b8973ead1
 
 require (
 	github.com/cloudflare/circl v1.6.2 // indirect
