@@ -172,7 +172,8 @@ none.
 - Use MyGo's controls. The kit draws only those it draws differently:
   `kit.Segmented` for two to four choices that all fit, `kit.IconButton`
   for an action an icon names clearly, with its label as the tooltip,
-  `kit.SearchField` for a search, `kit.Button`, `kit.Checkbox` and
+  `kit.SearchField` for a search, `kit.SuggestField` for one that offers
+  what to search for, `kit.Button`, `kit.Checkbox` and
   `kit.CheckboxState`, which macOS draws without a border, `kit.Select`,
   a pop-up button with the system's menu on macOS, and `kit.Popover`, a
   pane of Liquid Glass on macOS. Dialogs and
