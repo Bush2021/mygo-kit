@@ -3,6 +3,7 @@ package update
 import (
 	"context"
 	"errors"
+	"slices"
 	"testing"
 )
 
@@ -18,8 +19,8 @@ func (r fakeRelease) Install(_ context.Context, progress func(done, total int64)
 }
 
 func fake(t *testing.T, rel release, err error, isMetered bool) {
-	oldEnabled, oldFind, oldMetered, oldMain := enabled, find, metered, onMain
-	t.Cleanup(func() { enabled, find, metered, onMain = oldEnabled, oldFind, oldMetered, oldMain })
+	oldEnabled, oldFind, oldMetered, oldMain, oldBack := enabled, find, metered, onMain, rolledBack
+	t.Cleanup(func() { enabled, find, metered, onMain, rolledBack = oldEnabled, oldFind, oldMetered, oldMain, oldBack })
 	enabled = func() bool { return true }
 	find = func(context.Context) (release, error) { return rel, err }
 	metered = func() bool { return isMetered }
@@ -74,6 +75,24 @@ func TestMeteredWaitsForTheUser(t *testing.T) {
 	u.check(true)
 	if st := u.Status(); st.Phase != Ready || len(told) != 1 {
 		t.Errorf("status %+v, told %q", st, told)
+	}
+}
+
+func TestTellsOfAVersionThatFailedToStart(t *testing.T) {
+	fake(t, fakeRelease{v: "1.3.0"}, nil, false)
+	back := "1.2.0"
+	rolledBack = func() string { defer func() { back = "" }(); return back }
+	var titles []string
+	var u *Updater
+	u = start(func(v string) {
+		title, _ := u.Message("App", v)
+		titles = append(titles, title)
+	}, t.TempDir())
+	u.tellBack()
+	u.tellBack()
+	u.check(false)
+	if want := []string{"App 1.2.0 couldn't start", "App 1.3.0 is ready"}; !slices.Equal(titles, want) {
+		t.Errorf("told %q, want %q", titles, want)
 	}
 }
 

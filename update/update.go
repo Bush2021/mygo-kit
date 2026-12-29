@@ -2,7 +2,8 @@
 // checks a minute after the app starts and daily, downloads a new version
 // at once (on a metered network only when the user asks), and tells of it
 // once. The new version runs when the user restarts the app from About or
-// the tray, or at the next launch.
+// the tray, or at the next launch. When a new version fails to start and
+// MyGo puts the one before back, it tells of that once too.
 package update
 
 import (
@@ -59,6 +60,8 @@ type Updater struct {
 	next    int
 	told    *settings.Store[told]
 	toldVer string
+	// back is the version that failed to start, for Message.
+	back string
 }
 
 type told struct {
@@ -66,8 +69,9 @@ type told struct {
 }
 
 // first is how long after start the first check waits, so that it does
-// not slow the start.
-var first, every = time.Minute, 24 * time.Hour
+// not slow the start. By settled, the window of an app that opens one
+// shows, for the toast.
+const settled, first, every = 5 * time.Second, time.Minute, 24 * time.Hour
 
 // release is a newer version a check found.
 type release interface {
@@ -89,13 +93,15 @@ var (
 		}
 		return mygoRelease{up}, nil
 	}
-	metered = func() bool { return mygo.Network.Status().Metered }
-	onMain  = mygo.RunOnMain
+	metered    = func() bool { return mygo.Network.Status().Metered }
+	onMain     = mygo.RunOnMain
+	rolledBack = mygo.Updater.RolledBack
 )
 
 // Start begins checking. notify is called on the main thread once for each
-// new version the app has downloaded, or found on a metered network:
-// a toast when the window is in front, a notification otherwise.
+// new version the app has downloaded, or found on a metered network, and
+// for one that failed to start and was undone: a toast when the window is
+// in front, a notification otherwise, with the texts of Message.
 func Start(notify func(version string)) *Updater {
 	dir, err := mygo.App.Path(mygo.PathUserData)
 	if err != nil {
@@ -104,7 +110,13 @@ func Start(notify func(version string)) *Updater {
 	u := start(notify, dir)
 	if u.enabled {
 		go func() {
-			time.Sleep(first)
+			time.Sleep(settled)
+			u.tellBack()
+			time.Sleep(first - settled)
+			// An app started into the tray shows no window. Unconfirmed, a
+			// new version that ran well is undone if the computer then
+			// loses power.
+			mygo.Updater.ConfirmStart()
 			for {
 				u.check(false)
 				time.Sleep(every)
@@ -259,6 +271,22 @@ func (u *Updater) tell(version string) {
 			log.Printf("update: %v", err)
 		}
 	}
+	if u.notify != nil {
+		onMain(func() { u.notify(version) })
+	}
+}
+
+// tellBack calls notify with the version that failed to start, on the
+// first launch after it was undone.
+func (u *Updater) tellBack() {
+	version := rolledBack()
+	if version == "" {
+		return
+	}
+	log.Printf("update %s did not start; the version before is back", version)
+	u.mu.Lock()
+	u.back = version
+	u.mu.Unlock()
 	if u.notify != nil {
 		onMain(func() { u.notify(version) })
 	}

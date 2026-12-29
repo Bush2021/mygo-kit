@@ -252,6 +252,10 @@ none.
   in front, a notification otherwise. About's version row
   (`update.Control`) and the tray's menu (`Updater.TrayItem`) then offer
   the restart.
+- A new version that ends before it shows a window or has run a minute is
+  undone at the next start, which tells of it the same way. An app that
+  opens its data before `App.Run` calls `mygo.Updater.JudgeStart` first,
+  after the single-instance lock.
 
 ## Diagnostics
 

@@ -14,7 +14,7 @@ import (
 // words are the texts of updates, in the languages of the apps.
 type words struct {
 	check, checking, latest, failed, download, downloading, ready, restart string
-	readyTitle, readyBody, availTitle, availBody                           string
+	readyTitle, readyBody, availTitle, availBody, backTitle, backBody      string
 	trayRestart, trayDownload                                              string
 }
 
@@ -34,6 +34,8 @@ var english = words{
 	readyBody:    "Restart %s to update.",
 	availTitle:   "%s %s is available",
 	availBody:    "The network is metered, so it can be downloaded from About.",
+	backTitle:    "%s %s couldn't start",
+	backBody:     "The previous version is back until a newer one is released.",
 	trayRestart:  "Restart to update to %s",
 	trayDownload: "Download %s %s",
 }
@@ -51,6 +53,8 @@ var chinese = words{
 	readyBody:    "重启 %s 即可完成更新。",
 	availTitle:   "%s %s 已发布",
 	availBody:    "当前网络按流量计费，可在“关于”中下载。",
+	backTitle:    "%s %s 无法启动",
+	backBody:     "已恢复到之前的版本，有更新的版本时会再次更新。",
 	trayRestart:  "重启并更新到 %s",
 	trayDownload: "下载 %s %s",
 }
@@ -108,7 +112,13 @@ func Control(u *Updater) {
 // app named app.
 func (u *Updater) Message(app, version string) (title, body string) {
 	w := text()
-	if u.Status().Phase == Available {
+	u.mu.Lock()
+	phase, back := u.status.Phase, u.back
+	u.mu.Unlock()
+	switch {
+	case version == back:
+		return fmt.Sprintf(w.backTitle, app, version), w.backBody
+	case phase == Available:
 		return fmt.Sprintf(w.availTitle, app, version), w.availBody
 	}
 	return fmt.Sprintf(w.readyTitle, app, version), fmt.Sprintf(w.readyBody, app)
